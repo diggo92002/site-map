@@ -89,7 +89,8 @@ const USER = 'diggo92002';
 const CATS = [
   ['釣魚與海象', 'cat-fishing', /fishing|reel|釣|钓/i],
   ['理財', 'cat-money', /invest|wealth|ledger|finance|理財|理财/i],
-  ['學習', 'cat-learning', /cube|study|language|english|korean|japanese|learn|學習|学习/i],
+  ['教學教育', 'cat-edu', /^study|^cube|教學|教育/i],
+  ['學習', 'cat-learning', /language|english|korean|japanese|learn|學習|学习/i],
   ['工作與維修', 'cat-work', /work|spare|bmc|mcu|task|備品|备品/i],
   ['生活小工具', 'cat-life', /clock|barcode|night|record|order|時鐘|时钟/i],
   ['其他', 'cat-other', /./]
@@ -119,7 +120,7 @@ const TITLES = {
   'clock':'全螢幕時鐘與跑馬燈'
 };
 // 各分類的圖示與顏色
-const STYLE = {'cat-fishing':['🎣','#0e8fb5'],'cat-money':['💰','#c58a0a'],'cat-learning':['📚','#7c5cd6'],'cat-work':['🛠️','#d9622b'],'cat-life':['🧰','#2f9e6a'],'cat-other':['✨','#7a8699']};
+const STYLE = {'cat-fishing':['🎣','#0e8fb5'],'cat-money':['💰','#c58a0a'],'cat-edu':['🎓','#146c55'],'cat-learning':['📚','#7c5cd6'],'cat-work':['🛠️','#d9622b'],'cat-life':['🧰','#2f9e6a'],'cat-other':['✨','#7a8699']};
 const self = location.pathname.split('/').filter(Boolean)[0];
 // 不在網站地圖顯示的倉庫
 const HIDE = ['fishing-dashboard'];
