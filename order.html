@@ -28,7 +28,9 @@ input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #f0dcc4;bor
 .opts{flex-basis:100%;display:flex;gap:8px}
 select{flex:1;font:inherit;padding:8px;border:1px solid #f0dcc4;border-radius:10px;background:#fff;color:inherit}
 .add{padding:9px 16px}
-#source{background:#fff;border-bottom:1px solid #f0dcc4;padding:8px 16px;font-size:13px;overflow-wrap:anywhere}
+#title{display:flex;align-items:center;gap:12px}
+#title h2{white-space:nowrap}
+#source{flex:1;min-width:0;font-size:12px;text-align:right;overflow-wrap:anywhere}
 #source a{display:block;color:#0b5f7a}
 #cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #cats button{padding:5px 12px;font-size:14px}
@@ -38,13 +40,12 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
-<div id="source" hidden></div>
 <header><a href="./">← 回網站地圖</a><h1>🍱 點餐</h1><div>自己整理訂單用，非店家官方網站</div></header>
 <main>
 <section id="shops"><h2>想吃哪一家？</h2></section>
 <section id="order" hidden>
 <button id="back">← 換一家</button>
-<h2 id="shop"></h2>
+<div id="title"><h2 id="shop"></h2><div id="source" hidden></div></div>
 <small>品項和價格抄自 cpok.tw 整理的台灣價目表，不是店家官方公告，可能過時；加料、套餐升級另計，以門市為準</small>
 <div id="pinbox" hidden><h3>⭐ 常點</h3><div id="pinned"></div></div>
 <small>點品項前面的 ☆，就會置頂到「常點」</small>
@@ -86,7 +87,8 @@ function showSource(name){
   const box = $('source'); box.textContent = ''; box.hidden = !name;
   for (const [label, url] of SOURCES[name] || []){
     const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = label + '：' + decodeURI(url);
+    a.textContent = url.replace('https://', '');
+    a.title = label;
     box.append(a);
   }
 }
