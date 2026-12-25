@@ -35,6 +35,7 @@ button:disabled{opacity:.45;cursor:default}
 <section id="order" hidden>
 <button id="back">← 換一家</button>
 <h2 id="shop"></h2>
+<small>參考價是 2026 年 12 月從網路價目整理文章查到的，可能過時，以店家為準</small>
 <div id="menu"></div>
 <input id="who" placeholder="訂購人稱呼" aria-label="訂購人稱呼">
 <textarea id="note" rows="2" placeholder="備註，例如：不要辣、少冰" aria-label="備註"></textarea>
@@ -46,11 +47,11 @@ button:disabled{opacity:.45;cursor:default}
 </section>
 </main>
 <script>
-// 要改菜單只改這裡。價格不寫死，以店家公告為準
+// 要改菜單只改這裡。info 是參考價，以店家公告為準
 const SHOPS = {
-  '麥當勞': {icon:'🍔', items:['大麥克','麥香雞','麥克雞塊','薯條','可樂']},
-  '星巴克': {icon:'☕', items:['美式咖啡','那堤','卡布奇諾','焦糖瑪奇朵','抹茶那堤']},
-  'CoCo': {icon:'🧋', items:['珍珠奶茶','紅茶','綠茶','奶茶','百香雙響炮']}
+  '麥當勞': {icon:'🍔', items:['大麥克','麥香雞','麥克雞塊','薯條','可樂'], info:{'大麥克':'單點約 NT$78–81','麥香雞':'單點約 NT$48–51','麥克雞塊':'6 塊約 NT$68–69'}},
+  '星巴克': {icon:'☕', items:['美式咖啡','那堤','卡布奇諾','焦糖瑪奇朵','抹茶那堤'], info:{'美式咖啡':'中杯約 NT$100／大杯 115','那堤':'中杯約 NT$125／大杯 140'}},
+  'CoCo': {icon:'🧋', items:['珍珠奶茶','紅茶','綠茶','奶茶','百香雙響炮'], info:{'珍珠奶茶':'中杯約 NT$45–50／大杯 55–60','百香雙響炮':'大杯約 NT$65–75'}}
 };
 const $ = id => document.getElementById(id);
 let shop = '', items = [], qty = [];
@@ -59,7 +60,7 @@ function open_(name){
   $('shop').textContent = name; $('menu').textContent = '';
   items.forEach((item, n) => {
     const row = document.createElement('div'); row.className = 'item';
-    row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}</div><span class="qty"><button aria-label="減少${item}">−</button><b>0</b><button aria-label="增加${item}">＋</button></span>`;
+    row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}<small>${SHOPS[name].info[item] || '價格看店家'}</small></div><span class="qty"><button aria-label="減少${item}">−</button><b>0</b><button aria-label="增加${item}">＋</button></span>`;
     const [minus, plus] = row.querySelectorAll('button');
     const change = d => { qty[n] = Math.max(0, qty[n] + d); row.querySelector('b').textContent = qty[n]; update(); };
     minus.onclick = () => change(-1);
