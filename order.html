@@ -24,6 +24,9 @@ input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #f0dcc4;bor
 #line{background:#06a64a}
 #shops button{display:block;width:100%;padding:22px;margin-bottom:12px;font-size:20px;font-weight:700}
 #back{padding:6px 12px}
+.item{flex-wrap:wrap}
+.opts{flex-basis:100%;display:flex;gap:8px}
+select{flex:1;font:inherit;padding:8px;border:1px solid #f0dcc4;border-radius:10px;background:#fff;color:inherit}
 button:disabled{opacity:.45;cursor:default}
 #msg{text-align:center;color:#8a6d58;min-height:24px}
 </style>
@@ -53,10 +56,15 @@ const SHOPS = {
   '星巴克': {icon:'☕', items:['美式咖啡','那堤','卡布奇諾','焦糖瑪奇朵','抹茶那堤'], info:{'美式咖啡':'中杯約 NT$100／大杯 115','那堤':'中杯約 NT$125／大杯 140'}},
   'CoCo': {icon:'🧋', items:['珍珠奶茶','紅茶','綠茶','奶茶','百香雙響炮'], info:{'珍珠奶茶':'中杯約 NT$45–50／大杯 55–60','百香雙響炮':'大杯約 NT$65–75'}}
 };
+// 飲料才有糖量、冰量；第一個是預設值
+const SUGAR = ['正常糖','少糖','半糖','微糖','無糖'];
+const ICE = ['正常冰','少冰','微冰','去冰','溫','熱'];
+const isDrink = (name, item) => name !== '麥當勞' || item === '可樂';
+let opts = [];
 const $ = id => document.getElementById(id);
 let shop = '', items = [], qty = [];
 function open_(name){
-  shop = name; items = SHOPS[name].items; qty = items.map(() => 0);
+  shop = name; items = SHOPS[name].items; qty = items.map(() => 0); opts = [];
   $('shop').textContent = name; $('menu').textContent = '';
   items.forEach((item, n) => {
     const row = document.createElement('div'); row.className = 'item';
@@ -65,6 +73,19 @@ function open_(name){
     const change = d => { qty[n] = Math.max(0, qty[n] + d); row.querySelector('b').textContent = qty[n]; update(); };
     minus.onclick = () => change(-1);
     plus.onclick = () => change(1);
+    if (isDrink(name, item)){
+      const box = document.createElement('span'); box.className = 'opts';
+      // 可樂只選冰量
+      const lists = name === '麥當勞' ? [['冰量', ICE.slice(0, 4)]] : [['糖量', SUGAR], ['冰量', ICE]];
+      opts[n] = lists.map(([label, list]) => {
+        const sel = document.createElement('select'); sel.setAttribute('aria-label', item + label);
+        for (const value of list) sel.add(new Option(value));
+        sel.onchange = update;
+        box.append(sel);
+        return sel;
+      });
+      row.append(box);
+    }
     $('menu').append(row);
   });
   $('shops').hidden = true; $('order').hidden = false; update();
@@ -76,7 +97,7 @@ for (const name in SHOPS){
 $('back').onclick = () => { $('order').hidden = true; $('shops').hidden = false; };
 const total = () => qty.reduce((sum, n) => sum + n, 0);
 function text(){
-  const lines = items.map((item, n) => qty[n] ? `${item} x${qty[n]}` : '').filter(Boolean);
+  const lines = items.map((item, n) => qty[n] ? `${item}${opts[n] ? '（' + opts[n].map(o => o.value).join('、') + '）' : ''} x${qty[n]}` : '').filter(Boolean);
   const who = $('who').value.trim(), note = $('note').value.trim();
   return [`【${shop}訂單】${who}`, ...lines, `共 ${total()} 份`, ...(note ? ['備註：' + note] : [])].join('\n');
 }
