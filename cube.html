@@ -28,6 +28,7 @@ td{border-top:1px solid #eceaf7;padding:6px 4px}
 td:first-child{font:700 17px ui-monospace,Menlo,monospace;width:56px}
 .grids{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 figure{margin:0;text-align:center;font-size:13px}
+figure svg{display:block;margin:0 auto 2px}
 .g{display:grid;grid-template-columns:repeat(3,22px);gap:3px;background:#1f2340;padding:4px;border-radius:6px;margin:0 auto 4px}
 .g i{width:22px;height:22px;border-radius:3px;background:#8b8fa8}
 .g i.y{background:#ffd21f}
@@ -52,11 +53,14 @@ figure{margin:0;text-align:center;font-size:13px}
 <tr><td>R</td><td>右面</td></tr><tr><td>L</td><td>左面</td></tr><tr><td>U</td><td>上面</td></tr>
 <tr><td>D</td><td>下面</td></tr><tr><td>F</td><td>前面（對著自己）</td></tr><tr><td>B</td><td>後面</td></tr>
 </table>
+<div class="grids" id="f-moves"></div>
+<p class="tip">圖上的箭頭是「順時針」時，看得到的那一排移動的方向。</p>
 <p class="tip">中心塊不會移動，中心是什麼顏色，那一面最後就是什麼顏色。做公式時，整顆方塊的拿法不要改變。</p>
 </section>
 
 <section id="s1">
 <h2><b>1</b>白色十字</h2>
+<div class="grids" id="f-s1"></div>
 <p><strong>先做「小花」：</strong>黃色中心朝上，把 4 個白色邊塊轉到黃色中心的四周。這步不用背公式。</p>
 <p><strong>再轉下去：</strong>轉上層 U，讓某個白邊塊的側面顏色對上同色中心，然後把那一面轉兩次（例如前面就是 F2）。四個都做完，底面就有白十字。</p>
 </section>
@@ -64,6 +68,7 @@ figure{margin:0;text-align:center;font-size:13px}
 <section id="s2">
 <h2><b>2</b>白色四個角</h2>
 <p>白十字保持在<strong>下面</strong>，之後都是黃色朝上。</p>
+<div class="grids" id="f-s2"></div>
 <p>在上層找到有白色的角，看它另外兩個顏色，轉 U 把它移到「那兩個顏色中心之間」的正上方，拿在<strong>右前方</strong>。重複做下面的公式，直到它掉到下面且白色朝下：</p>
 <code>R U R' U'</code>
 <p class="tip">最多做 5 次。如果白角卡在下層但位置或方向錯了，把它放在右前下方，做一次公式就會回到上層。</p>
@@ -72,6 +77,7 @@ figure{margin:0;text-align:center;font-size:13px}
 <section id="s3">
 <h2><b>3</b>中層四個邊</h2>
 <p>在上層找一個<strong>沒有黃色</strong>的邊塊，轉 U 讓它側面的顏色對上中心，形成倒 T。再看它頂面的顏色要往右還是往左：</p>
+<div class="grids" id="f-s3"></div>
 <p>要去<strong>右邊</strong>：</p>
 <code>U R U' R' U' F' U F</code>
 <p>要去<strong>左邊</strong>：</p>
@@ -89,7 +95,9 @@ figure{margin:0;text-align:center;font-size:13px}
 <section id="s5">
 <h2><b>5</b>整個黃色面（小魚公式）</h2>
 <p>數一下頂面有幾個<strong>角</strong>是黃色朝上，轉 U 擺好再做公式。看「左前角」：</p>
+<p class="tip">俯視圖：中間是頂面，外圍細條是側面，下方是前面。灰色表示顏色不用管。</p>
 <p>• <strong>1 個</strong>：讓黃色朝上的那個角在左前方。<br>• <strong>0 個</strong>：讓左前角的黃色朝<strong>左</strong>。<br>• <strong>2 個</strong>：讓左前角的黃色朝<strong>前</strong>。</p>
+<div class="grids" id="f-s5"></div>
 <code>R U R' U R U2 R'</code>
 <p class="tip">做完還沒全黃，就重新數、重新擺，最多做 3 次左右。</p>
 </section>
@@ -97,6 +105,7 @@ figure{margin:0;text-align:center;font-size:13px}
 <section id="s6">
 <h2><b>6</b>黃色角歸位</h2>
 <p>轉 U 找「車燈」：某一側的兩個角顏色相同。把車燈那一側放在<strong>後面</strong>，做公式：</p>
+<div class="grids" id="f-s6"></div>
 <code>R' F R' B2 R F' R' B2 R2</code>
 <p class="tip">四面都沒有車燈：任意方向做一次，車燈就會出現。做完四面都有車燈時，轉 U 讓角的顏色對上中心。</p>
 </section>
@@ -104,6 +113,7 @@ figure{margin:0;text-align:center;font-size:13px}
 <section id="s7">
 <h2><b>7</b>最後的邊</h2>
 <p>找已經整面完成的那一側，放在<strong>後面</strong>，做公式。沒解完就再做一次。</p>
+<div class="grids" id="f-s7"></div>
 <code>F2 U L R' F2 L' R U F2</code>
 <p class="tip">如果沒有任何一面完成：先做一次，就會出現完成的那一面。完成！🎉</p>
 </section>
@@ -122,5 +132,6 @@ for (const box of document.querySelectorAll('[data-grids]')){
   }
 }
 </script>
+<script src="cube-figs.js"></script>
 </body>
 </html>
