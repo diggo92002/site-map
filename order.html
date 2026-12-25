@@ -28,11 +28,14 @@ input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #f0dcc4;bor
 .opts{flex-basis:100%;display:flex;gap:8px}
 select{flex:1;font:inherit;padding:8px;border:1px solid #f0dcc4;border-radius:10px;background:#fff;color:inherit}
 .add{padding:9px 16px}
+#source{background:#fff;border-bottom:1px solid #f0dcc4;padding:8px 16px;font-size:13px;overflow-wrap:anywhere}
+#source a{display:block;color:#0b5f7a}
 button:disabled{opacity:.45;cursor:default}
 #msg{text-align:center;color:#8a6d58;min-height:24px}
 </style>
 </head>
 <body>
+<div id="source" hidden></div>
 <header><a href="./">← 回網站地圖</a><h1>🍱 點餐</h1><div>自己整理訂單用，非店家官方網站</div></header>
 <main>
 <section id="shops"><h2>想吃哪一家？</h2></section>
@@ -67,7 +70,22 @@ const isDrink = (name, item) => name !== '麥當勞' || item === '可樂';
 const $ = id => document.getElementById(id);
 const carts = {}; // 每家店各自的清單：品項（含糖冰）→ 數量
 let shop = '';
+// 資料查詢來源。價格是從這些文章的搜尋摘要抄來的參考價
+const SOURCES = {
+  '麥當勞': [['價格參考', 'https://www.cashfeel.com.tw/article/%E9%BA%A5%E7%95%B6%E5%8B%9E-%E9%BA%A5%E7%95%B6%E5%8B%9E%E8%8F%9C%E5%96%AE-%E9%BB%9E%E9%A4%90'], ['價格參考', 'https://finduheart.com/mcdonalds-taiwan-menu-2026']],
+  '星巴克': [['價格參考', 'https://www.cashfeel.com.tw/article/%E6%98%9F%E5%B7%B4%E5%85%8B%E8%8F%9C%E5%96%AE-%E6%98%9F%E5%B7%B4%E5%85%8B-%E6%98%9F%E5%B7%B4%E5%85%8B%E8%B2%B7%E4%B8%80%E9%80%81%E4%B8%80-%E9%9A%A8%E8%A1%8C%E5%8D%A1']],
+  'CoCo': [['品項來源（官網）', 'https://www.coco-tea.com/Products'], ['價格參考', 'https://sekainomys.com/coco-tea/'], ['價格參考', 'https://cpok.tw/61331']]
+};
+function showSource(name){
+  const box = $('source'); box.textContent = ''; box.hidden = !name;
+  for (const [label, url] of SOURCES[name] || []){
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = label + '：' + decodeURI(url);
+    box.append(a);
+  }
+}
 function open_(name){
+  showSource(name);
   shop = name; carts[name] ||= new Map();
   $('shop').textContent = name; $('src').hidden = name !== 'CoCo'; $('menu').textContent = '';
   let cat = '';
@@ -123,7 +141,7 @@ for (const name in SHOPS){
   const btn = document.createElement('button'); btn.textContent = `${SHOPS[name].icon} ${name}`;
   btn.onclick = () => open_(name); $('shops').append(btn);
 }
-$('back').onclick = () => { $('order').hidden = true; $('shops').hidden = false; };
+$('back').onclick = () => { showSource(''); $('order').hidden = true; $('shops').hidden = false; };
 const total = () => [...carts[shop].values()].reduce((sum, n) => sum + n, 0);
 function text(){
   const lines = [...carts[shop]].map(([key, n]) => `${key} x${n}`);
