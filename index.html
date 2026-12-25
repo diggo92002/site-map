@@ -161,6 +161,7 @@ function findIcon(url){
 }
 async function useSiteIcon(url, box){
   // 網站本身沒有圖示的，用這裡指定的
+  if (url.endsWith('/wealth-ledger-web/')) return; // 保留 💰
   const own = url.endsWith('/invest/') ? 'icon-invest.svg' : null;
   const src = own || await findIcon(url);
   if (!src) return;
