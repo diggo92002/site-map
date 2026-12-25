@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>網站地圖</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="https://github.com/diggo92002.png?size=64">
+<link rel="apple-touch-icon" href="https://github.com/diggo92002.png?size=180">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b5f7a">
 <style>
@@ -51,10 +51,19 @@ header p{font-size:14px;margin:4px 0 6px}
 body{background:url(stars.svg),linear-gradient(#6f8fe0,#a9a6ec 55%,#f3c6dc);background-attachment:scroll}
 h2,footer{color:#10173d}
 h2 b{background:#fff}
+nav a.brand{display:flex;align-items:center;gap:8px}
+nav img{border-radius:50%}
+body::before,body::after{content:"";position:fixed;inset:-400px 0 0;z-index:-1;pointer-events:none;background:url(stars.svg)}
+body::before{animation:drift 40s linear infinite}
+body::after{background-position:200px 130px;animation:drift 70s linear infinite,twinkle 2.5s ease-in-out infinite alternate}
+body{background:linear-gradient(#6f8fe0,#a9a6ec 55%,#f3c6dc) fixed}
+@keyframes drift{to{transform:translateY(400px)}}
+@keyframes twinkle{from{opacity:.15}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 </style>
 </head>
 <body>
-<nav aria-label="分類"><div id="menu"><a class="brand" href="#">🗺️ 網站地圖</a></div></nav>
+<nav aria-label="分類"><div id="menu"><a class="brand" href="#"><img src="https://github.com/diggo92002.png?size=64" alt="" width="28" height="28" onerror="this.src='icon.svg'">網站地圖</a></div></nav>
 <header><div>
 <h1>網站地圖</h1>
 <p>我的所有網站，一頁找到</p>
