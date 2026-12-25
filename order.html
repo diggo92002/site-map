@@ -40,6 +40,7 @@ button:disabled{opacity:.45;cursor:default}
 <button id="back">← 換一家</button>
 <h2 id="shop"></h2>
 <small>參考價是 2026 年 12 月從網路價目整理文章查到的，可能過時，以店家為準</small>
+<small id="src" hidden>CoCo 品項取自官網全球版菜單（coco-tea.com），台灣門市供應的品項可能不同；中文是翻譯，以門市名稱為準</small>
 <div id="menu"></div>
 <h3>訂單清單</h3>
 <div id="cart"></div>
@@ -57,7 +58,7 @@ button:disabled{opacity:.45;cursor:default}
 const SHOPS = {
   '麥當勞': {icon:'🍔', items:['大麥克','麥香雞','麥克雞塊','薯條','可樂'], info:{'大麥克':'單點約 NT$78–81','麥香雞':'單點約 NT$48–51','麥克雞塊':'6 塊約 NT$68–69'}},
   '星巴克': {icon:'☕', items:['美式咖啡','那堤','卡布奇諾','焦糖瑪奇朵','抹茶那堤'], info:{'美式咖啡':'中杯約 NT$100／大杯 115','那堤':'中杯約 NT$125／大杯 140'}},
-  'CoCo': {icon:'🧋', items:['珍珠奶茶','紅茶','綠茶','奶茶','百香雙響炮'], info:{'珍珠奶茶':'中杯約 NT$45–50／大杯 55–60','百香雙響炮':'大杯約 NT$65–75'}}
+  'CoCo': {icon:'🧋', items:['#純茶','紅茶','綠茶','焙茶','#奶茶','奶茶','焙香奶茶','茉香奶茶','芋頭奶茶','焦糖奶茶','日式抹茶奶茶','西米芋頭奶茶','雙姊妹奶茶','熊貓奶茶','鮮芋奶茶','珍珠奶茶','奶茶三兄弟','#奶霜','紅茶瑪奇朵','綠茶瑪奇朵','抹茶瑪奇朵','草莓紅茶瑪奇朵','巧克力瑪奇朵','#鮮奶','鮮芋牛奶','黑糖珍珠鮮奶','三兄弟鮮奶','草莓鮮奶','抹茶鮮奶','#巧克力','巧克力','雙姊妹巧克力','奧利奧巧克力','CoCo 恐龍巧克力','奧利奧焦糖巧克力','#果茶','芒果綠茶','百香紅茶','百香綠茶','鮮檸檬綠茶','鮮檸檬紅茶','檸檬霸','鮮柳橙綠茶','鮮葡萄柚綠茶','葡萄柚柳橙綠茶凍飲','草莓紅茶','百香雙響炮','蜜桃冰茶','荔枝綠茶','蜂蜜凍百香檸檬茶','芒果柚子西米露','大果粒芒果綠茶','#多多','大果粒芒果多多','芒果多多','荔枝多多','葡萄柚多多','檸檬多多','蜜桃多多','綠茶多多','鮮柳橙多多','#冰沙','酪梨布丁冰沙','火龍果優格','蜂蜜凍百香冰沙','白葡萄冰沙','大果粒芒果冰沙','荔枝玫瑰','百香芒果冰沙','芋頭冰沙','巧克力冰沙','芒果鮮奶冰沙','芒果冰沙','抹茶瑪奇朵冰沙','草莓冰沙','黑糖珍珠抹茶瑪奇朵冰沙','#氣泡系列','Popping 藍月','Popping 火星'], info:{'紅茶':'Black Tea・價格看店家','綠茶':'Green Tea・價格看店家','焙茶':'Roasted Tea・價格看店家','奶茶':'Milk Tea・價格看店家','焙香奶茶':'Roasted Milk Tea・價格看店家','茉香奶茶':'Jasmine Milk Tea・價格看店家','芋頭奶茶':'Taro Milk Tea・價格看店家','焦糖奶茶':'Caramel Milk Tea・價格看店家','日式抹茶奶茶':'Japanese Matcha Milk Tea・價格看店家','西米芋頭奶茶':'Taro Milk Tea with Sago・價格看店家','雙姊妹奶茶':'Two Ladies・價格看店家','熊貓奶茶':'Panda Milk Tea・價格看店家','鮮芋奶茶':'Fresh Taro Milk Tea・價格看店家','珍珠奶茶':'Pearl Milk Tea・中杯約 NT$45–50／大杯 55–60','奶茶三兄弟':'3 Guys・價格看店家','紅茶瑪奇朵':'Black Tea Macchiato・價格看店家','綠茶瑪奇朵':'Green Tea Macchiato・價格看店家','抹茶瑪奇朵':'Matcha Macchiato・價格看店家','草莓紅茶瑪奇朵':'Strawberry Black Tea Macchiato・價格看店家','巧克力瑪奇朵':'Chocolate Macchiato・價格看店家','鮮芋牛奶':'Fresh Taro with Milk・價格看店家','黑糖珍珠鮮奶':'Brown Sugar Pearl Latte・價格看店家','三兄弟鮮奶':'3 Guys with Milk・價格看店家','草莓鮮奶':'Strawberry Latte・價格看店家','抹茶鮮奶':'Matcha Latte・價格看店家','巧克力':'Chocolate・價格看店家','雙姊妹巧克力':'Two Ladies Chocolate・價格看店家','奧利奧巧克力':'Oreo Chocolate・價格看店家','CoCo 恐龍巧克力':'CoCo Dinosaur・價格看店家','奧利奧焦糖巧克力':'Oreo Caramel Chocolate・價格看店家','芒果綠茶':'Mango Green Tea・價格看店家','百香紅茶':'Passion Fruit Black Tea・價格看店家','百香綠茶':'Passion Fruit Green Tea・價格看店家','鮮檸檬綠茶':'Fresh Lemon Green Tea・價格看店家','鮮檸檬紅茶':'Fresh Lemon Black Tea・價格看店家','檸檬霸':'Lemon King・價格看店家','鮮柳橙綠茶':'Fresh Orange Green Tea・價格看店家','鮮葡萄柚綠茶':'Fresh Grapefruit Green Tea・價格看店家','葡萄柚柳橙綠茶凍飲':'Grapefruit Orange Green Tea with Jelly・價格看店家','草莓紅茶':'Strawberry Black Tea・價格看店家','百香雙響炮':'Bubble Gaga・大杯約 NT$65–75','蜜桃冰茶':'Peach Iced Tea・價格看店家','荔枝綠茶':'Lychee Green Tea・價格看店家','蜂蜜凍百香檸檬茶':'Passion Fruit Lemon Tea with Honey Jelly・價格看店家','芒果柚子西米露':'Chunky Mango Pomelo Sago・價格看店家','大果粒芒果綠茶':'Chunky Mango Green Tea・價格看店家','大果粒芒果多多':'Chunky Mango Yakult・價格看店家','芒果多多':'Mango Yakult・價格看店家','荔枝多多':'Lychee Yakult・價格看店家','葡萄柚多多':'Grapefruit Yakult・價格看店家','檸檬多多':'Lemon Yakult・價格看店家','蜜桃多多':'Peach Yakult・價格看店家','綠茶多多':'Green Tea Yakult・價格看店家','鮮柳橙多多':'Fresh Orange Yakult・價格看店家','酪梨布丁冰沙':'Avocado Pudding Smoothie・價格看店家','火龍果優格':'Dragon Fruit Yogurt・價格看店家','蜂蜜凍百香冰沙':'Passion Fruit Slush with Honey Jelly・價格看店家','白葡萄冰沙':'White Grape Slush・價格看店家','大果粒芒果冰沙':'Chunky Mango Dream・價格看店家','荔枝玫瑰':'Lychee Rose・價格看店家','百香芒果冰沙':'Passion Fruit & Mango Slush・價格看店家','芋頭冰沙':'Taro Slush・價格看店家','巧克力冰沙':'Chocolate Slush・價格看店家','芒果鮮奶冰沙':'Mango Fresh Milk Slush・價格看店家','芒果冰沙':'Mango Slush・價格看店家','抹茶瑪奇朵冰沙':'Matcha Slush Macchiato・價格看店家','草莓冰沙':'Strawberry Slush・價格看店家','黑糖珍珠抹茶瑪奇朵冰沙':'Brown Sugar Pearl Matcha Smoothie with Macchiato・價格看店家','Popping 藍月':'Popping Blue Moon・價格看店家','Popping 火星':'Popping Mars・價格看店家'}, noIce:['冰沙']}
 };
 // 飲料才有糖量、冰量；第一個是預設值
 const SUGAR = ['正常糖','少糖','半糖','微糖','無糖'];
@@ -68,15 +69,21 @@ const carts = {}; // 每家店各自的清單：品項（含糖冰）→ 數量
 let shop = '';
 function open_(name){
   shop = name; carts[name] ||= new Map();
-  $('shop').textContent = name; $('menu').textContent = '';
+  $('shop').textContent = name; $('src').hidden = name !== 'CoCo'; $('menu').textContent = '';
+  let cat = '';
   for (const item of SHOPS[name].items){
+    if (item.startsWith('#')){
+      cat = item.slice(1);
+      const h = document.createElement('h3'); h.textContent = cat; $('menu').append(h);
+      continue;
+    }
     const row = document.createElement('div'); row.className = 'item';
     row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}<small>${SHOPS[name].info[item] || '價格看店家'}</small></div><button class="add" aria-label="加入${item}">加入</button>`;
     const sels = [];
     if (isDrink(name, item)){
       const box = document.createElement('span'); box.className = 'opts';
       // 可樂只選冰量
-      const lists = name === '麥當勞' ? [['冰量', ICE.slice(0, 4)]] : [['糖量', SUGAR], ['冰量', ICE]];
+      const lists = name === '麥當勞' ? [['冰量', ICE.slice(0, 4)]] : (SHOPS[name].noIce || []).includes(cat) ? [['糖量', SUGAR]] : [['糖量', SUGAR], ['冰量', ICE]];
       for (const [label, list] of lists){
         const sel = document.createElement('select'); sel.setAttribute('aria-label', item + label);
         for (const value of list) sel.add(new Option(value));
