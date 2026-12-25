@@ -157,7 +157,9 @@ function findIcon(url){
   }).catch(() => null);
 }
 async function useSiteIcon(url, box){
-  const src = await findIcon(url);
+  // 網站本身沒有圖示的，用這裡指定的
+  const own = url.endsWith('/invest/') ? 'icon-invest.svg' : null;
+  const src = own || await findIcon(url);
   if (!src) return;
   const img = new Image();
   img.alt = '';
