@@ -122,7 +122,7 @@ function open_(name){
       continue;
     }
     const row = document.createElement('div'); row.className = 'item';
-    row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}<small>${SHOPS[name].info[item] || '價格看店家'}</small></div><button class="add" aria-label="加入${item}">加入</button>`;
+    row.innerHTML = `<div>${item}<small>${SHOPS[name].info[item] || '價格看店家'}</small></div><button class="add" aria-label="加入${item}">加入</button>`;
     const sels = [];
     const star = document.createElement('button'); star.className = 'fav'; star.setAttribute('aria-label', '最愛' + item);
     star.onclick = () => toggleFav(name, item, row);
