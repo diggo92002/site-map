@@ -27,6 +27,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 td{border-top:1px solid #eceaf7;padding:6px 4px}
 td:first-child{font:700 17px ui-monospace,Menlo,monospace;width:56px}
 .grids{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.player summary{cursor:pointer;font-weight:700;color:#5b5fd6;padding:8px 0;font-size:17px}
+.player .pic svg{display:block;margin:0 auto}
+.say{text-align:center;font-weight:700;font-size:19px;min-height:2.8em}
+.bar{display:flex;gap:8px}
+.bar button{flex:1;font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:13px;background:#5b5fd6;color:#fff}
+.bar button:disabled{opacity:.35}
+code .now{background:#d1189b;color:#fff;border-radius:6px;padding:0 5px}
 figure{margin:0;text-align:center;font-size:13px}
 figure svg{display:block;margin:0 auto 2px}
 .g{display:grid;grid-template-columns:repeat(3,22px);gap:3px;background:#1f2340;padding:4px;border-radius:6px;margin:0 auto 4px}
@@ -45,6 +52,13 @@ figure svg{display:block;margin:0 auto 2px}
 <nav>
 <a href="#read">看懂代號</a><a href="#s1">1 白十字</a><a href="#s2">2 白角</a><a href="#s3">3 中層</a><a href="#s4">4 黃十字</a><a href="#s5">5 黃面</a><a href="#s6">6 換角</a><a href="#s7">7 換邊</a>
 </nav>
+
+<section>
+<h2>👧 看不懂字母也沒關係</h2>
+<p>1. 拿好方塊：<strong>黃色中心朝上、綠色中心對著自己</strong>。</p>
+<p>2. 每一步的黑色框下面，按「<strong>👉 一下一下照著轉</strong>」。</p>
+<p>3. 看圖上的粉紅箭頭和文字，轉一下，再按「下一步」。</p>
+</section>
 
 <section id="read">
 <h2>先看懂代號</h2>
@@ -132,6 +146,6 @@ for (const box of document.querySelectorAll('[data-grids]')){
   }
 }
 </script>
-<script src="cube-figs.js"></script>
+<script src="cube-figs.js?v=2"></script>
 </body>
 </html>

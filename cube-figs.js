@@ -118,6 +118,60 @@ function states(){
   return {S, daisy, crossOnly, corner, firstLayer, middle, yellow, cases, headlights, lastEdges: alg(S, inverse(F.edges))};
 }
 
+
+// 每一下的白話說明和箭頭（拿法：黃色朝上、綠色對著自己）
+const ARROWS = {
+  R: [[2.5,.3,3],[2.5,2.7,3]], L: [[.5,2.7,3],[.5,.3,3]], U: [[2.7,2.5,3],[.3,2.5,3]],
+  D: [[.3,.5,3],[2.7,.5,3]], F: [[.3,3,2.5],[2.7,3,2.5]], B: [[2.7,3,.5],[.3,3,.5]]
+};
+const WORDS = {
+  "R": '右邊那一排，往上推', "R'": '右邊那一排，往下拉',
+  "L": '左邊那一排，往下拉', "L'": '左邊那一排，往上推',
+  "U": '最上面那一層，往左推', "U'": '最上面那一層，往右推',
+  "D": '最下面那一層，往右推', "D'": '最下面那一層，往左推',
+  "F": '面對你的那一面，順時針轉（上排往右走）', "F'": '面對你的那一面，逆時針轉（上排往左走）',
+  "B": '最後面那一層，讓它的上排往左走', "B'": '最後面那一層，讓它的上排往右走',
+  "R2": '右邊那一排，轉兩下（半圈）', "U2": '最上面那一層，轉兩下（半圈）',
+  "F2": '面對你的那一面，轉兩下（半圈）', "B2": '最後面那一層，轉兩下（半圈）'
+};
+const arrowFor = m => m.endsWith("'") ? [...ARROWS[m[0]]].reverse() : ARROWS[m[0]];
+
+function player(code, start){
+  const text = code.textContent.trim(), moves = text.split(/\s+/);
+  const el = (tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; return e; };
+  const root = el('details', 'player'), pic = el('div', 'pic'), say = el('p', 'say'), bar = el('div', 'bar');
+  const prev = el('button', '', '◀ 上一步'), next = el('button', '', '下一步 ▶');
+  let i = 0;
+  function draw(){
+    const cube = i ? alg(start, moves.slice(0, i).join(' ')) : start, m = moves[i];
+    pic.innerHTML = `<svg viewBox="${CUBE_VIEW}" width="190" height="190">${iso3d(cube, m && arrowFor(m))}</svg>`;
+    say.textContent = m ? `第 ${i+1} 下（共 ${moves.length} 下）：${WORDS[m]}` : '做完了！🎉';
+    [...code.children].forEach((c, k) => c.classList.toggle('now', k === i));
+    prev.disabled = !i;
+    next.textContent = m ? '下一步 ▶' : '↺ 再一次';
+  }
+  prev.onclick = () => { i--; draw(); };
+  next.onclick = () => { i = i < moves.length ? i + 1 : 0; draw(); };
+  code.textContent = '';
+  for (const m of moves) code.append(el('span', '', m), ' ');
+  bar.append(prev, next);
+  root.append(el('summary', '', '👉 一下一下照著轉'), pic, say, bar);
+  root.ontoggle = () => { if (root.open) draw(); else [...code.children].forEach(c => c.classList.remove('now')); };
+  code.after(root);
+}
+// 各公式示範時的起始方塊
+function starts(){
+  const s = states(), S = s.S;
+  const begin = f => alg(S, inverse(f));
+  const topYellow = f => mask(begin(f), (cs, p, n, col) => col === 'U' || !has(cs, 'U'));
+  return {
+    "R U R' U'": mask(begin("R U R' U'"), cs => centre(cs) || has(cs, 'D')),
+    [F.sledgeR]: s.middle(F.sledgeR), [F.sledgeL]: s.middle(F.sledgeL),
+    "F R U R' U' F'": topYellow("F R U R' U' F'"), [F.sune]: topYellow(F.sune),
+    [F.corners]: begin(F.corners), [F.edges]: begin(F.edges)
+  };
+}
+
 if (typeof document !== 'undefined'){
   const s = states(), box = id => document.getElementById(id);
   // 代號：箭頭表示看得到的那一排往哪裡走
@@ -137,5 +191,7 @@ if (typeof document !== 'undefined'){
   for (const n of [1, 0, 2]) figure(box('f-s5'), top2d(s.yellow(s.cases[n])), TOP_VIEW, `黃角 ${n} 個`);
   figure(box('f-s6'), top2d(s.headlights), TOP_VIEW, '車燈放後面（上方）');
   figure(box('f-s7'), top2d(s.lastEdges), TOP_VIEW, '完成面放後面（上方）');
+  const from = starts();
+  for (const code of document.querySelectorAll('code')) player(code, from[code.textContent.trim()]);
 }
-if (typeof module !== 'undefined') module.exports = {alg, inverse, solved, states, at, F};
+if (typeof module !== 'undefined') module.exports = {alg, inverse, solved, states, starts, at, F};
