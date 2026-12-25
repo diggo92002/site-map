@@ -129,7 +129,7 @@ function category(r){
   return CATS.find(c => topics.includes(c[1])) || CATS.find(c => c[2].test(r.name + ' ' + (r.description || '')));
 }
 // 放在網站地圖這個倉庫裡的頁面
-const PAGES = [{name:'order', url:'order.html'}, {name:'cube', url:'cube.html'}];
+const PAGES = [{name:'order', page:'order.html'}, {name:'cube', page:'cube.html'}];
 function render(found){
   const repos = found.filter(r => !PAGES.some(p => p.name === r.name)).concat(PAGES);
   const map = document.getElementById('map');
@@ -146,7 +146,8 @@ function render(found){
     const ul = document.createElement('ul');
     for (const r of list){
       const a = document.createElement('a');
-      a.href = r.url || `https://${USER}.github.io/${r.name}/`;
+      // 不可用 r.url：GitHub API 回傳的倉庫物件本身就有 url（api.github.com 網址）
+      a.href = r.page || `https://${USER}.github.io/${r.name}/`;
       const i = document.createElement('i'); i.textContent = icon; i.setAttribute('aria-hidden', 'true');
       const t = document.createElement('span'); t.textContent = TITLES[r.name] || r.description || r.name;
       const s = document.createElement('small'); s.textContent = r.name; t.append(s); a.append(i, t);
