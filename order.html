@@ -30,7 +30,10 @@ select{flex:1;font:inherit;padding:8px;border:1px solid #f0dcc4;border-radius:10
 .add{padding:9px 16px}
 #title{display:flex;align-items:center;gap:12px}
 #title h2{white-space:nowrap}
-#official{flex:none;padding:6px 12px;border-radius:999px;background:#06a74b;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+#tabs{display:flex;gap:8px;margin:0 0 12px}
+#tabs button{flex:1;padding:11px;font-weight:700}
+#tabs button[aria-pressed="false"]{background:#f3e2cf;color:#8a6d5a}
+#official{display:block;margin:0 0 10px;padding:16px;border-radius:12px;background:#06a74b;color:#fff;text-align:center;font-weight:700;text-decoration:none}
 #source{flex:1;min-width:0;font-size:12px;text-align:right;overflow-wrap:anywhere}
 #source a{display:block;color:#0b5f7a}
 #cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -46,7 +49,13 @@ button:disabled{opacity:.45;cursor:default}
 <section id="shops"><h2>想吃哪一家？</h2></section>
 <section id="order" hidden>
 <button id="back">← 換一家</button>
-<div id="title"><h2 id="shop"></h2><a id="official" target="_blank" rel="noopener">官方點餐 ↗</a><div id="source" hidden></div></div>
+<div id="title"><h2 id="shop"></h2><div id="source" hidden></div></div>
+<div id="tabs"><button id="tab-list">📝 整理清單</button><button id="tab-official">🛵 官方點餐</button></div>
+<div id="officialview" hidden>
+<a id="official" target="_blank" rel="noopener"></a>
+<small>會開啟店家的官方頁面，在那邊下單和付款。這裡整理的清單不會自動帶過去。</small>
+</div>
+<div id="listview">
 <small>品項和價格抄自 cpok.tw 整理的台灣價目表，不是店家官方公告，可能過時；加料、套餐升級另計，以門市為準</small>
 <div id="pinbox" hidden><h3>⭐ 常點</h3><div id="pinned"></div></div>
 <small>點品項前面的 ☆，就會置頂到「常點」</small>
@@ -61,6 +70,7 @@ button:disabled{opacity:.45;cursor:default}
 <button class="send" id="line">分享到 LINE</button>
 <p id="msg" role="status"></p>
 <textarea id="out" rows="6" readonly hidden aria-label="訂單內容"></textarea>
+</div>
 </section>
 </main>
 <script>
@@ -117,8 +127,16 @@ function placeFav(name, item, row){
   if (on) $('pinned').append(row); else row.home.after(row);
   $('pinbox').hidden = !$('pinned').children.length;
 }
+function showTab(official){
+  $('officialview').hidden = !official; $('listview').hidden = official;
+  $('tab-list').setAttribute('aria-pressed', !official);
+  $('tab-official').setAttribute('aria-pressed', official);
+}
+$('tab-list').onclick = () => showTab(false);
+$('tab-official').onclick = () => showTab(true);
 function open_(name){
-  $('official').href = OFFICIAL[name];
+  $('official').href = OFFICIAL[name]; $('official').textContent = '前往' + name + '官方點餐 ↗';
+  showTab(false);
   $('pinned').textContent = ''; $('pinbox').hidden = true;
   showSource(name);
   shop = name; carts[name] ||= new Map();
