@@ -27,6 +27,7 @@ input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #f0dcc4;bor
 .item{flex-wrap:wrap}
 .opts{flex-basis:100%;display:flex;gap:8px}
 select{flex:1;font:inherit;padding:8px;border:1px solid #f0dcc4;border-radius:10px;background:#fff;color:inherit}
+.add{padding:9px 16px}
 button:disabled{opacity:.45;cursor:default}
 #msg{text-align:center;color:#8a6d58;min-height:24px}
 </style>
@@ -40,6 +41,8 @@ button:disabled{opacity:.45;cursor:default}
 <h2 id="shop"></h2>
 <small>參考價是 2026 年 12 月從網路價目整理文章查到的，可能過時，以店家為準</small>
 <div id="menu"></div>
+<h3>訂單清單</h3>
+<div id="cart"></div>
 <input id="who" placeholder="訂購人稱呼" aria-label="訂購人稱呼">
 <textarea id="note" rows="2" placeholder="備註，例如：不要辣、少冰" aria-label="備註"></textarea>
 <div id="total"></div>
@@ -60,44 +63,63 @@ const SHOPS = {
 const SUGAR = ['正常糖','少糖','半糖','微糖','無糖'];
 const ICE = ['正常冰','少冰','微冰','去冰','溫','熱'];
 const isDrink = (name, item) => name !== '麥當勞' || item === '可樂';
-let opts = [];
 const $ = id => document.getElementById(id);
-let shop = '', items = [], qty = [];
+const carts = {}; // 每家店各自的清單：品項（含糖冰）→ 數量
+let shop = '';
 function open_(name){
-  shop = name; items = SHOPS[name].items; qty = items.map(() => 0); opts = [];
+  shop = name; carts[name] ||= new Map();
   $('shop').textContent = name; $('menu').textContent = '';
-  items.forEach((item, n) => {
+  for (const item of SHOPS[name].items){
     const row = document.createElement('div'); row.className = 'item';
-    row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}<small>${SHOPS[name].info[item] || '價格看店家'}</small></div><span class="qty"><button aria-label="減少${item}">−</button><b>0</b><button aria-label="增加${item}">＋</button></span>`;
-    const [minus, plus] = row.querySelectorAll('button');
-    const change = d => { qty[n] = Math.max(0, qty[n] + d); row.querySelector('b').textContent = qty[n]; update(); };
-    minus.onclick = () => change(-1);
-    plus.onclick = () => change(1);
+    row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}<small>${SHOPS[name].info[item] || '價格看店家'}</small></div><button class="add" aria-label="加入${item}">加入</button>`;
+    const sels = [];
     if (isDrink(name, item)){
       const box = document.createElement('span'); box.className = 'opts';
       // 可樂只選冰量
       const lists = name === '麥當勞' ? [['冰量', ICE.slice(0, 4)]] : [['糖量', SUGAR], ['冰量', ICE]];
-      opts[n] = lists.map(([label, list]) => {
+      for (const [label, list] of lists){
         const sel = document.createElement('select'); sel.setAttribute('aria-label', item + label);
         for (const value of list) sel.add(new Option(value));
-        sel.onchange = update;
-        box.append(sel);
-        return sel;
-      });
+        box.append(sel); sels.push(sel);
+      }
       row.append(box);
     }
+    row.querySelector('.add').onclick = () => {
+      const key = item + (sels.length ? '（' + sels.map(o => o.value).join('、') + '）' : '');
+      change(key, 1);
+      $('msg').textContent = '已加入：' + key;
+    };
     $('menu').append(row);
-  });
-  $('shops').hidden = true; $('order').hidden = false; update();
+  }
+  $('shops').hidden = true; $('order').hidden = false; drawCart();
+}
+function change(key, d){
+  const cart = carts[shop], n = (cart.get(key) || 0) + d;
+  if (n > 0) cart.set(key, n); else cart.delete(key);
+  drawCart();
+}
+function drawCart(){
+  $('cart').textContent = '';
+  for (const [key, n] of carts[shop]){
+    const row = document.createElement('div'); row.className = 'item';
+    row.innerHTML = `<div></div><span class="qty"><button aria-label="減少${key}">−</button><b>${n}</b><button aria-label="增加${key}">＋</button></span>`;
+    row.querySelector('div').textContent = key;
+    const [minus, plus] = row.querySelectorAll('button');
+    minus.onclick = () => change(key, -1);
+    plus.onclick = () => change(key, 1);
+    $('cart').append(row);
+  }
+  if (!carts[shop].size) $('cart').textContent = '還沒有加入任何品項';
+  update();
 }
 for (const name in SHOPS){
   const btn = document.createElement('button'); btn.textContent = `${SHOPS[name].icon} ${name}`;
   btn.onclick = () => open_(name); $('shops').append(btn);
 }
 $('back').onclick = () => { $('order').hidden = true; $('shops').hidden = false; };
-const total = () => qty.reduce((sum, n) => sum + n, 0);
+const total = () => [...carts[shop].values()].reduce((sum, n) => sum + n, 0);
 function text(){
-  const lines = items.map((item, n) => qty[n] ? `${item}${opts[n] ? '（' + opts[n].map(o => o.value).join('、') + '）' : ''} x${qty[n]}` : '').filter(Boolean);
+  const lines = [...carts[shop]].map(([key, n]) => `${key} x${n}`);
   const who = $('who').value.trim(), note = $('note').value.trim();
   return [`【${shop}訂單】${who}`, ...lines, `共 ${total()} 份`, ...(note ? ['備註：' + note] : [])].join('\n');
 }
