@@ -65,11 +65,14 @@ body{background:linear-gradient(#6f8fe0,#a9a6ec 55%,#f3c6dc) fixed}
 @keyframes meteor{0%{translate:0 0;opacity:1}18%{translate:-140vw 80vw;opacity:0}100%{translate:-140vw 80vw;opacity:0}}
 @media(prefers-reduced-motion:reduce){.meteor{display:none}}
 i img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+nav div{justify-content:space-between;gap:8px}
+nav a{font-size:24px;line-height:28px;padding:10px 8px}
+nav a.brand{margin-right:0}
 </style>
 </head>
 <body>
 <div class="meteor" aria-hidden="true"></div><div class="meteor" aria-hidden="true"></div>
-<nav aria-label="分類"><div id="menu"><a class="brand" href="#"><img src="https://github.com/diggo92002.png?size=64" alt="" width="28" height="28" onerror="this.src='icon.svg'">網站地圖</a></div></nav>
+<nav aria-label="分類"><div id="menu"><a class="brand" href="#" aria-label="回到最上面"><img src="https://github.com/diggo92002.png?size=64" alt="" width="28" height="28" onerror="this.src='icon.svg'"></a></div></nav>
 <header><div>
 <h1>網站地圖</h1>
 <p>我的所有網站，一頁找到</p>
@@ -143,7 +146,7 @@ function render(repos){
     }
     sec.append(h, ul); map.append(sec);
     sec.id = cat[1];
-    const link = document.createElement('a'); link.href = '#' + sec.id; link.textContent = cat[0]; menu.append(link);
+    const link = document.createElement('a'); link.href = '#' + sec.id; link.textContent = icon; link.title = cat[0]; link.setAttribute('aria-label', cat[0]); menu.append(link);
   }
   filter();
 }
