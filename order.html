@@ -30,6 +30,7 @@ select{flex:1;font:inherit;padding:8px;border:1px solid #f0dcc4;border-radius:10
 .add{padding:9px 16px}
 #title{display:flex;align-items:center;gap:12px}
 #title h2{white-space:nowrap}
+#official{flex:none;padding:6px 12px;border-radius:999px;background:#06a74b;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
 #source{flex:1;min-width:0;font-size:12px;text-align:right;overflow-wrap:anywhere}
 #source a{display:block;color:#0b5f7a}
 #cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -45,7 +46,7 @@ button:disabled{opacity:.45;cursor:default}
 <section id="shops"><h2>想吃哪一家？</h2></section>
 <section id="order" hidden>
 <button id="back">← 換一家</button>
-<div id="title"><h2 id="shop"></h2><div id="source" hidden></div></div>
+<div id="title"><h2 id="shop"></h2><a id="official" target="_blank" rel="noopener">官方點餐 ↗</a><div id="source" hidden></div></div>
 <small>品項和價格抄自 cpok.tw 整理的台灣價目表，不是店家官方公告，可能過時；加料、套餐升級另計，以門市為準</small>
 <div id="pinbox" hidden><h3>⭐ 常點</h3><div id="pinned"></div></div>
 <small>點品項前面的 ☆，就會置頂到「常點」</small>
@@ -83,6 +84,12 @@ const SOURCES = {
   '星巴克': [['品項與價格來源', 'https://cpok.tw/49176']],
   'CoCo': [['品項與價格來源', 'https://cpok.tw/61331']]
 };
+// 店家官方的點餐頁面
+const OFFICIAL = {
+  '麥當勞': 'https://www.mcdonalds.com/tw/zh-tw/digital/mcdelivery.html',
+  '星巴克': 'https://www.starbucks.com.tw/rewards/mobile-order-pay/index.jspx',
+  'CoCo': 'https://coco-tea.nidin.shop/'
+};
 function showSource(name){
   const box = $('source'); box.textContent = ''; box.hidden = !name;
   for (const [label, url] of SOURCES[name] || []){
@@ -111,6 +118,7 @@ function placeFav(name, item, row){
   $('pinbox').hidden = !$('pinned').children.length;
 }
 function open_(name){
+  $('official').href = OFFICIAL[name];
   $('pinned').textContent = ''; $('pinbox').hidden = true;
   showSource(name);
   shop = name; carts[name] ||= new Map();
