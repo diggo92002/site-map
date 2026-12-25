@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>网站地图</title>
+<title>網站地圖</title>
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--ink:#17202a;--sub:#66737f;--line:#dde3e8;--accent:#0b6e8a}
 @media(prefers-color-scheme:dark){:root{--bg:#10161b;--card:#192229;--ink:#e8eef2;--sub:#93a1ad;--line:#2a353e;--accent:#5cc3dd}}
@@ -20,41 +20,41 @@ small{display:block;color:var(--sub);overflow-wrap:anywhere}
 </head>
 <body>
 <main>
-<h1>网站地图</h1>
-<div id="status">读取中…</div>
+<h1>網站地圖</h1>
+<div id="status">讀取中…</div>
 <div id="map"></div>
 </main>
 <script>
 const USER = 'diggo92002';
-// 分类：[名称, 仓库 topic, 仓库名/说明里的关键字]，由上到下第一个符合的为准
+// 分類：[名稱, 倉庫 topic, 倉庫名/說明裡的關鍵字]，由上到下第一個符合的為準
 const CATS = [
-  ['钓鱼与海象', 'cat-fishing', /fishing|reel|钓|釣/i],
-  ['理财', 'cat-money', /invest|wealth|ledger|finance|理财|理財/i],
-  ['学习', 'cat-learning', /language|english|korean|japanese|learn|学习|學習/i],
-  ['工作与维修', 'cat-work', /work|spare|bmc|mcu|task|备品|備品/i],
-  ['生活小工具', 'cat-life', /clock|barcode|night|record|时钟|時鐘/i],
+  ['釣魚與海象', 'cat-fishing', /fishing|reel|釣|钓/i],
+  ['理財', 'cat-money', /invest|wealth|ledger|finance|理財|理财/i],
+  ['學習', 'cat-learning', /language|english|korean|japanese|learn|學習|学习/i],
+  ['工作與維修', 'cat-work', /work|spare|bmc|mcu|task|備品|备品/i],
+  ['生活小工具', 'cat-life', /clock|barcode|night|record|時鐘|时钟/i],
   ['其他', 'cat-other', /./]
 ];
-// 现有网站的中文名称；新网站没有列在这里时，显示仓库说明或仓库名
+// 現有網站的中文名稱；新網站沒有列在這裡時，顯示倉庫說明或倉庫名
 const TITLES = {
-  'fishing-20260903-Fishing-Conditions':'钓点海象与活动安全评估',
-  'fishing-dashboard':'钓点海象仪表板',
-  'fishing-map':'钓鱼纪录（定位）',
-  'fishing-move-record':'开船航迹纪录',
-  'ReelCalibrate':'卷线器误差换算',
-  'invest':'现金流配息计划',
-  'wealth-ledger-web':'财源滚滚',
-  'Korean-language':'韩文闯关学习',
-  'Japanese-Language-Learning':'日文闯关学习',
-  'Learn_English':'情境英文练习',
-  'codex_learn':'Codex 学习基地',
-  'spare-parts-lookup-web':'备品料号查询',
-  'work_list':'工作待办',
-  'BMC_MCU550_Troubleshooting':'MCU 异常查询',
-  'annual-record':'日常纪录',
-  'barcode':'我的条码卡',
-  'Renight':'夜声（睡前声音）',
-  'clock':'全屏时钟与跑马灯'
+  'fishing-20260903-Fishing-Conditions':'釣點海象與活動安全評估',
+  'fishing-dashboard':'釣點海象儀表板',
+  'fishing-map':'釣魚紀錄（定位）',
+  'fishing-move-record':'開船航跡紀錄',
+  'ReelCalibrate':'捲線器誤差換算',
+  'invest':'現金流配息計劃',
+  'wealth-ledger-web':'財源滾滾',
+  'Korean-language':'韓文闖關學習',
+  'Japanese-Language-Learning':'日文闖關學習',
+  'Learn_English':'情境英文練習',
+  'codex_learn':'Codex 學習基地',
+  'spare-parts-lookup-web':'備品料號查詢',
+  'work_list':'工作待辦',
+  'BMC_MCU550_Troubleshooting':'MCU 異常查詢',
+  'annual-record':'日常紀錄',
+  'barcode':'我的條碼卡',
+  'Renight':'夜聲（睡前聲音）',
+  'clock':'全螢幕時鐘與跑馬燈'
 };
 const self = location.pathname.split('/').filter(Boolean)[0];
 
@@ -93,10 +93,10 @@ async function load(){
     }
     const sites = all.filter(r => r.has_pages && !r.fork && r.name !== self);
     render(sites);
-    status.textContent = `共 ${sites.length} 个网站，已自动更新`;
+    status.textContent = `共 ${sites.length} 個網站，已自動更新`;
   }catch(e){
     render(Object.keys(TITLES).map(name => ({name})));
-    status.textContent = '暂时连不上 GitHub，显示的是内建清单';
+    status.textContent = '暫時連不上 GitHub，顯示的是內建清單';
   }
 }
 load();
