@@ -32,6 +32,7 @@ select{flex:1;font:inherit;padding:8px;border:1px solid #f0dcc4;border-radius:10
 #source a{display:block;color:#0b5f7a}
 #cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #cats button{padding:5px 12px;font-size:14px}
+.item .fav{background:none;color:#e09b00;font-size:26px;padding:0;width:30px}
 button:disabled{opacity:.45;cursor:default}
 #msg{text-align:center;color:#8a6d58;min-height:24px}
 </style>
@@ -45,6 +46,8 @@ button:disabled{opacity:.45;cursor:default}
 <button id="back">← 換一家</button>
 <h2 id="shop"></h2>
 <small>品項和價格抄自 cpok.tw 整理的台灣價目表，不是店家官方公告，可能過時；加料、套餐升級另計，以門市為準</small>
+<div id="pinbox" hidden><h3>⭐ 常點</h3><div id="pinned"></div></div>
+<small>點品項前面的 ☆，就會置頂到「常點」</small>
 <div id="cats"></div>
 <div id="menu"></div>
 <h3>訂單清單</h3>
@@ -87,7 +90,26 @@ function showSource(name){
     box.append(a);
   }
 }
+// 常點的品項會置頂，紀錄存在這支手機的瀏覽器裡
+let favs = {};
+try { favs = JSON.parse(localStorage.getItem('order-fav')) || {}; } catch {}
+function toggleFav(name, item, row){
+  const set = new Set(favs[name]);
+  set.has(item) ? set.delete(item) : set.add(item);
+  favs[name] = [...set];
+  try { localStorage.setItem('order-fav', JSON.stringify(favs)); } catch {}
+  placeFav(name, item, row);
+}
+function placeFav(name, item, row){
+  const on = (favs[name] || []).includes(item);
+  const star = row.querySelector('.fav');
+  star.textContent = on ? '★' : '☆';
+  star.setAttribute('aria-pressed', on);
+  if (on) $('pinned').append(row); else row.home.after(row);
+  $('pinbox').hidden = !$('pinned').children.length;
+}
 function open_(name){
+  $('pinned').textContent = ''; $('pinbox').hidden = true;
   showSource(name);
   shop = name; carts[name] ||= new Map();
   $('shop').textContent = name; $('menu').textContent = ''; $('cats').textContent = '';
@@ -102,6 +124,9 @@ function open_(name){
     const row = document.createElement('div'); row.className = 'item';
     row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}<small>${SHOPS[name].info[item] || '價格看店家'}</small></div><button class="add" aria-label="加入${item}">加入</button>`;
     const sels = [];
+    const star = document.createElement('button'); star.className = 'fav'; star.setAttribute('aria-label', '最愛' + item);
+    star.onclick = () => toggleFav(name, item, row);
+    row.prepend(star);
     const size = (SHOPS[name].sizes || {})[item];
     if (size || isDrink(name, cat)){
       const box = document.createElement('span'); box.className = 'opts';
@@ -123,7 +148,9 @@ function open_(name){
       change(key, 1);
       $('msg').textContent = '已加入：' + key;
     };
-    $('menu').append(row);
+    row.home = document.createComment('');
+    $('menu').append(row.home, row);
+    placeFav(name, item, row);
   }
   $('shops').hidden = true; $('order').hidden = false; drawCart();
 }
