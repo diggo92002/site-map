@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>點餐</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7ec;color:#3a2414;font:16px/1.5 system-ui,"PingFang TC",sans-serif}
+header{background:#d9622b;color:#fff;padding:20px 16px;text-align:center}
+header a{color:#fff;font-size:14px}
+h1{margin:4px 0}
+main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #f0dcc4;border-radius:14px;padding:12px;margin-bottom:10px}
+.item i{font-style:normal;font-size:30px}
+.item div{flex:1}
+small{display:block;color:#8a6d58}
+button{font:inherit;border:0;border-radius:10px;background:#d9622b;color:#fff;cursor:pointer}
+.qty button{width:38px;height:38px;font-size:20px}
+.qty b{display:inline-block;width:30px;text-align:center}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #f0dcc4;border-radius:10px;margin:6px 0}
+#total{font-size:22px;font-weight:700;text-align:right;margin:8px 0}
+.send{width:100%;padding:13px;margin-top:8px;font-weight:700}
+#line{background:#06a64a}
+#shops button{display:block;width:100%;padding:22px;margin-bottom:12px;font-size:20px;font-weight:700}
+#back{padding:6px 12px}
+button:disabled{opacity:.45;cursor:default}
+#msg{text-align:center;color:#8a6d58;min-height:24px}
+</style>
+</head>
+<body>
+<header><a href="./">← 回網站地圖</a><h1>🍱 點餐</h1><div>自己整理訂單用，非店家官方網站</div></header>
+<main>
+<section id="shops"><h2>想吃哪一家？</h2></section>
+<section id="order" hidden>
+<button id="back">← 換一家</button>
+<h2 id="shop"></h2>
+<div id="menu"></div>
+<input id="who" placeholder="訂購人稱呼" aria-label="訂購人稱呼">
+<textarea id="note" rows="2" placeholder="備註，例如：不要辣、少冰" aria-label="備註"></textarea>
+<div id="total"></div>
+<button class="send" id="copy">複製訂單</button>
+<button class="send" id="line">分享到 LINE</button>
+<p id="msg" role="status"></p>
+<textarea id="out" rows="6" readonly hidden aria-label="訂單內容"></textarea>
+</section>
+</main>
+<script>
+// 要改菜單只改這裡。價格不寫死，以店家公告為準
+const SHOPS = {
+  '麥當勞': {icon:'🍔', items:['大麥克','麥香雞','麥克雞塊','薯條','可樂']},
+  '星巴克': {icon:'☕', items:['美式咖啡','那堤','卡布奇諾','焦糖瑪奇朵','抹茶那堤']},
+  'CoCo': {icon:'🧋', items:['珍珠奶茶','紅茶','綠茶','奶茶','百香雙響炮']}
+};
+const $ = id => document.getElementById(id);
+let shop = '', items = [], qty = [];
+function open_(name){
+  shop = name; items = SHOPS[name].items; qty = items.map(() => 0);
+  $('shop').textContent = name; $('menu').textContent = '';
+  items.forEach((item, n) => {
+    const row = document.createElement('div'); row.className = 'item';
+    row.innerHTML = `<i>${SHOPS[name].icon}</i><div>${item}</div><span class="qty"><button aria-label="減少${item}">−</button><b>0</b><button aria-label="增加${item}">＋</button></span>`;
+    const [minus, plus] = row.querySelectorAll('button');
+    const change = d => { qty[n] = Math.max(0, qty[n] + d); row.querySelector('b').textContent = qty[n]; update(); };
+    minus.onclick = () => change(-1);
+    plus.onclick = () => change(1);
+    $('menu').append(row);
+  });
+  $('shops').hidden = true; $('order').hidden = false; update();
+}
+for (const name in SHOPS){
+  const btn = document.createElement('button'); btn.textContent = `${SHOPS[name].icon} ${name}`;
+  btn.onclick = () => open_(name); $('shops').append(btn);
+}
+$('back').onclick = () => { $('order').hidden = true; $('shops').hidden = false; };
+const total = () => qty.reduce((sum, n) => sum + n, 0);
+function text(){
+  const lines = items.map((item, n) => qty[n] ? `${item} x${qty[n]}` : '').filter(Boolean);
+  const who = $('who').value.trim(), note = $('note').value.trim();
+  return [`【${shop}訂單】${who}`, ...lines, `共 ${total()} 份`, ...(note ? ['備註：' + note] : [])].join('\n');
+}
+function update(){
+  $('total').textContent = `共 ${total()} 份`;
+  $('copy').disabled = $('line').disabled = !total();
+  $('msg').textContent = ''; $('out').hidden = true;
+}
+$('who').oninput = $('note').oninput = update;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(text()); $('msg').textContent = '已複製，貼到聊天視窗傳出去'; }
+  catch { $('out').value = text(); $('out').hidden = false; $('out').select(); $('msg').textContent = '請長按下面文字複製'; }
+};
+$('line').onclick = () => window.open('https://line.me/R/share?text=' + encodeURIComponent(text()), '_blank', 'noopener');
+</script>
+</body>
+</html>
