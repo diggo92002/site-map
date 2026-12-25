@@ -89,7 +89,7 @@ const USER = 'diggo92002';
 const CATS = [
   ['釣魚與海象', 'cat-fishing', /fishing|reel|釣|钓/i],
   ['理財', 'cat-money', /invest|wealth|ledger|finance|理財|理财/i],
-  ['學習', 'cat-learning', /language|english|korean|japanese|learn|學習|学习/i],
+  ['學習', 'cat-learning', /cube|language|english|korean|japanese|learn|學習|学习/i],
   ['工作與維修', 'cat-work', /work|spare|bmc|mcu|task|備品|备品/i],
   ['生活小工具', 'cat-life', /clock|barcode|night|record|order|時鐘|时钟/i],
   ['其他', 'cat-other', /./]
@@ -97,6 +97,7 @@ const CATS = [
 // 現有網站的中文名稱；新網站沒有列在這裡時，顯示倉庫說明或倉庫名
 const TITLES = {
   'order':'點餐',
+  'cube':'魔術方塊教學',
   'fishing-20260903-Fishing-Conditions':'釣點海象與活動安全評估',
   'fishing-map':'釣魚紀錄（定位）',
   'fishing-move-record':'開船航跡紀錄',
@@ -124,9 +125,9 @@ function category(r){
   return CATS.find(c => topics.includes(c[1])) || CATS.find(c => c[2].test(r.name + ' ' + (r.description || '')));
 }
 // 放在網站地圖這個倉庫裡的頁面
-const PAGES = [{name:'order', url:'order.html'}];
+const PAGES = [{name:'order', url:'order.html'}, {name:'cube', url:'cube.html'}];
 function render(found){
-  const repos = found.filter(r => r.name !== 'order').concat(PAGES);
+  const repos = found.filter(r => !PAGES.some(p => p.name === r.name)).concat(PAGES);
   const map = document.getElementById('map');
   map.textContent = '';
   const menu = document.getElementById('menu');
@@ -145,7 +146,7 @@ function render(found){
       const i = document.createElement('i'); i.textContent = icon; i.setAttribute('aria-hidden', 'true');
       const t = document.createElement('span'); t.textContent = TITLES[r.name] || r.description || r.name;
       const s = document.createElement('small'); s.textContent = r.name; t.append(s); a.append(i, t);
-      if (!r.url) useSiteIcon(a.href, i);
+      useSiteIcon(a.href, i);
       const li = document.createElement('li'); li.append(a); ul.append(li);
     }
     sec.append(h, ul); map.append(sec);
