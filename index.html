@@ -64,6 +64,7 @@ body{background:linear-gradient(#6f8fe0,#a9a6ec 55%,#f3c6dc) fixed}
 .meteor+.meteor{top:45%;width:100px;animation-duration:11s;animation-delay:4s}
 @keyframes meteor{0%{translate:0 0;opacity:1}18%{translate:-140vw 80vw;opacity:0}100%{translate:-140vw 80vw;opacity:0}}
 @media(prefers-reduced-motion:reduce){.meteor{display:none}}
+i img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 </style>
 </head>
 <body>
@@ -137,6 +138,7 @@ function render(repos){
       const i = document.createElement('i'); i.textContent = icon; i.setAttribute('aria-hidden', 'true');
       const t = document.createElement('span'); t.textContent = TITLES[r.name] || r.description || r.name;
       const s = document.createElement('small'); s.textContent = r.name; t.append(s); a.append(i, t);
+      useSiteIcon(a.href, i);
       const li = document.createElement('li'); li.append(a); ul.append(li);
     }
     sec.append(h, ul); map.append(sec);
@@ -144,6 +146,23 @@ function render(repos){
     const link = document.createElement('a'); link.href = '#' + sec.id; link.textContent = cat[0]; menu.append(link);
   }
   filter();
+}
+// 換成各網站自己的圖示；網站沒有設定圖示或讀不到時，保留分類圖案
+const icons = {};
+function findIcon(url){
+  return icons[url] ||= fetch(url).then(res => res.ok ? res.text() : '').then(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const link = doc.querySelector('link[rel="apple-touch-icon"]') || doc.querySelector('link[rel~="icon"]');
+    return link ? new URL(link.getAttribute('href'), url).href : null;
+  }).catch(() => null);
+}
+async function useSiteIcon(url, box){
+  const src = await findIcon(url);
+  if (!src) return;
+  const img = new Image();
+  img.alt = '';
+  img.onload = () => box.replaceChildren(img);
+  img.src = src;
 }
 function filter(){
   const q = document.getElementById('q').value.trim().toLowerCase();
