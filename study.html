@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學習地圖</title>
+<link rel="icon" href="icon-study.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-study-180.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#f3f8f6;color:#17332b;line-height:1.6}
+header{background:#146c55;color:#fff;text-align:center;padding:18px 16px 20px}
+header a{color:#d3f3e8}
+header img{width:60px;height:60px;display:block;margin:10px auto 4px}
+h1{margin:0;font-size:26px}
+main{max-width:560px;margin:0 auto;padding:14px 16px 40px}
+#stages{display:flex;gap:8px}
+button,.btn{font:inherit;border:0;border-radius:12px;cursor:pointer;background:#146c55;color:#fff;padding:11px}
+#stages button{flex:1;font-weight:700;padding:11px 4px}
+#stages button[aria-pressed="false"]{background:#dcece6;color:#4d6e63}
+#subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#subjects button{background:#fff;color:#17332b;border:1px solid #d5e6df;text-align:left;padding:14px}
+#subjects b{display:block;font-size:19px}
+small{color:#5f7f74;font-size:13px}
+h3{margin:18px 0 6px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d5e6df;border-radius:12px;padding:10px 12px;margin-top:8px}
+li label{flex:1;display:flex;gap:10px;align-items:center}
+li input{width:20px;height:20px;accent-color:#146c55;flex:none}
+li a{font-size:13px;white-space:nowrap;color:#146c55}
+</style>
+</head>
+<body>
+<header>
+<a href="./">← 回網站地圖</a>
+<img src="icon-study.svg" alt="">
+<h1>學習地圖</h1>
+<div>國小六年級到高中，每一科分開</div>
+</header>
+<main>
+<div id="stages"></div>
+<div id="list"><div id="subjects"></div></div>
+<div id="detail" hidden>
+<p><button id="back">← 回科目</button></p>
+<h2 id="name"></h2>
+<div id="units"></div>
+</div>
+<p><small>單元是依一般課綱方向整理的大綱，各版本課本的順序和名稱會不同，以學校課本為準。勾選的進度只存在這支手機的瀏覽器裡。</small></p>
+</main>
+<script>
+// 格式：階段 → 科目 → 年級 → 單元（用 、 分隔）
+const DATA = {
+'國小六年級': {
+ '📖 國語': {'六年級':'生字詞語、修辭、文章大意與段落、記敘文寫作、說明文閱讀、文言文初步'},
+ '➗ 數學': {'六年級':'最大公因數與最小公倍數、分數除法、小數除法、比與比值、正比、圓周率與圓面積、等量公理、速率、縮圖與比例尺'},
+ '🔤 英語': {'六年級':'常用單字、現在式與現在進行式、過去式初步、問路與購物會話、短文閱讀'},
+ '🔬 自然': {'六年級':'力與簡單機械、聲音、地表的變化、天氣與氣候、生物與環境、能源與環保'},
+ '🌏 社會': {'六年級':'臺灣與世界、各洲的自然與文化、經濟與貿易、科技與生活、全球議題'}
+},
+'國中': {
+ '📖 國文': {'七年級':'現代詩文、記敘文、字音字形、文言文入門','八年級':'說明文與議論文、古典詩詞、應用文','九年級':'小說與戲曲、古文閱讀、會考閱讀素養'},
+ '🔤 英語': {'七年級':'be 動詞與一般動詞、現在式、現在進行式','八年級':'過去式、未來式、比較級與最高級、不定詞與動名詞','九年級':'現在完成式、被動語態、關係代名詞'},
+ '➗ 數學': {'七年級':'整數與負數、分數運算、一元一次方程式、二元一次聯立方程式、直角坐標、比例、不等式','八年級':'乘法公式與多項式、平方根與畢氏定理、因式分解、一元二次方程式、等差數列、函數、三角形全等','九年級':'相似形、圓、三角形的心、二次函數、統計、機率、立體圖形'},
+ '🧬 生物': {'七年級':'細胞、養分、生物體的運輸與協調、生殖、遺傳、分類、生態系'},
+ '⚗️ 理化': {'八年級':'測量、物質、波動與聲音、光、溫度與熱、元素與化合物、化學反應、酸鹼鹽、反應速率與平衡、有機化合物、力與壓力','九年級':'直線運動、牛頓運動定律、功與能、基本電學、電與磁'},
+ '🌋 地球科學': {'九年級':'地球的構造與板塊運動、岩石與礦物、宇宙與天體運行、天氣與氣候、全球變遷'},
+ '🏺 歷史': {'七年級':'臺灣史','八年級':'中國與東亞史','九年級':'世界史'},
+ '🗺️ 地理': {'七年級':'地圖判讀、臺灣地理','八年級':'中國與東亞地理','九年級':'世界地理'},
+ '⚖️ 公民': {'七年級':'自我、家庭與社會生活','八年級':'政治制度與法律','九年級':'經濟與全球關聯'}
+},
+'高中': {
+ '📖 國文': {'高一':'現代文學、古典散文選讀','高二':'詩詞曲、小說、中華文化基本教材','高三':'跨文本閱讀、寫作、學測複習'},
+ '🔤 英文': {'高一':'時態總複習、子句、單字擴充','高二':'假設語氣、分詞構句、段落寫作','高三':'閱讀測驗、翻譯、英文作文'},
+ '➗ 數學': {'高一':'數與式、多項式函數、指數與對數、直線與圓、數列與級數、排列組合、機率、數據分析、三角比','高二':'三角函數、指數與對數函數、平面向量、空間向量、空間中的平面與直線、矩陣、條件機率','高三':'極限與函數、微分、積分、機率分布、複數'},
+ '🍎 物理': {'高一':'物理量與測量、運動、基本交互作用、能量、波與光','高二':'運動學與牛頓定律、動量、萬有引力、功與能、熱學、波動','高三':'靜電、電路、磁場與電磁感應、近代物理'},
+ '⚗️ 化學': {'高一':'物質的組成、原子結構、週期表、化學反應與計量、生活中的化學','高二':'氣體、溶液、反應速率、化學平衡、酸鹼','高三':'氧化還原與電化學、有機化學、無機化學'},
+ '🧬 生物': {'高一':'細胞、遺傳、演化、生物多樣性','高二':'動物與植物的構造和功能','高三':'分子遺傳、生物技術、生態學'},
+ '🌋 地球科學': {'高一':'地球的歷史、固體地球、大氣與海洋、天文觀測、永續發展','高二、高三（選修）':'地質與板塊、天氣分析、天文學'},
+ '🏺 歷史': {'高一':'臺灣史','高二':'東亞與世界史','高三（選修）':'族群、性別與國家；科技、環境與藝術的歷史'},
+ '🗺️ 地理': {'高一':'地理技能、自然與人文地理','高二':'區域地理','高三（選修）':'空間資訊科技、社會環境議題'},
+ '⚖️ 公民與社會': {'高一':'公民身分、社會規範、政治與民主','高二':'法律與經濟','高三（選修）':'現代社會與公共議題'}
+}};
+const $ = id => document.getElementById(id);
+let done = {};
+try { done = JSON.parse(localStorage.getItem('study-done')) || {}; } catch {}
+let stage = Object.keys(DATA)[0];
+
+const keysOf = subject => Object.entries(DATA[stage][subject]).flatMap(([g, t]) => t.split('、').map(u => `${stage}/${subject}/${g}/${u}`));
+function show(){
+  $('list').hidden = false; $('detail').hidden = true;
+  for (const b of $('stages').children) b.setAttribute('aria-pressed', b.textContent === stage);
+  $('subjects').textContent = '';
+  for (const subject of Object.keys(DATA[stage])){
+    const keys = keysOf(subject);
+    const b = document.createElement('button');
+    b.innerHTML = `<b>${subject}</b><small>完成 ${keys.filter(k => done[k]).length}／${keys.length}</small>`;
+    b.onclick = () => openSubject(subject);
+    $('subjects').append(b);
+  }
+}
+function openSubject(subject){
+  $('list').hidden = true; $('detail').hidden = false;
+  $('name').textContent = `${stage}｜${subject}`;
+  $('units').textContent = '';
+  for (const [grade, text] of Object.entries(DATA[stage][subject])){
+    const h = document.createElement('h3'); h.textContent = grade;
+    const ul = document.createElement('ul');
+    for (const unit of text.split('、')){
+      const key = `${stage}/${subject}/${grade}/${unit}`;
+      const li = document.createElement('li');
+      li.innerHTML = `<label><input type="checkbox">${unit}</label><a target="_blank" rel="noopener">找影片 ↗</a>`;
+      const box = li.querySelector('input'); box.checked = !!done[key];
+      box.onchange = () => {
+        done[key] = box.checked;
+        try { localStorage.setItem('study-done', JSON.stringify(done)); } catch {}
+      };
+      const words = `${stage === '高中' ? grade.slice(0, 2) : stage === '國中' ? '國中' : '國小六年級'} ${subject.split(' ')[1]} ${unit}`;
+      li.querySelector('a').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(words);
+      ul.append(li);
+    }
+    $('units').append(h, ul);
+  }
+  scrollTo(0, 0);
+}
+for (const s of Object.keys(DATA)){
+  const b = document.createElement('button'); b.textContent = s;
+  b.onclick = () => { stage = s; show(); };
+  $('stages').append(b);
+}
+$('back').onclick = show;
+show();
+</script>
+</body>
+</html>
