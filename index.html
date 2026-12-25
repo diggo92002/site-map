@@ -122,7 +122,7 @@ const TITLES = {
 const STYLE = {'cat-fishing':['🎣','#0e8fb5'],'cat-money':['💰','#c58a0a'],'cat-edu':['🎓','#146c55'],'cat-learning':['📚','#7c5cd6'],'cat-work':['🛠️','#d9622b'],'cat-life':['🧰','#2f9e6a'],'cat-other':['✨','#7a8699']};
 const self = location.pathname.split('/').filter(Boolean)[0];
 // 不在網站地圖顯示的倉庫
-const HIDE = ['fishing-dashboard'];
+const HIDE = ['fishing-dashboard', 'invest', 'wealth-ledger-web'];
 
 function category(r){
   const topics = r.topics || [];
@@ -202,7 +202,7 @@ async function load(){
     render(sites);
     status.textContent = `共 ${sites.length + PAGES.length} 個網站，已自動更新`;
   }catch(e){
-    render(Object.keys(TITLES).map(name => ({name})));
+    render(Object.keys(TITLES).filter(name => !HIDE.includes(name)).map(name => ({name})));
     status.textContent = '暫時連不上 GitHub，顯示的是內建清單';
   }
 }
