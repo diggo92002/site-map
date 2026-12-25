@@ -99,7 +99,6 @@ const CATS = [
 const TITLES = {
   'order':'點餐',
   'cube':'魔術方塊教學',
-  'study':'學習地圖',
   'study-elementary':'國小學習地圖',
   'study-junior':'國中學習地圖',
   'study-senior':'高中學習地圖',
@@ -130,7 +129,7 @@ function category(r){
   return CATS.find(c => topics.includes(c[1])) || CATS.find(c => c[2].test(r.name + ' ' + (r.description || '')));
 }
 // 放在網站地圖這個倉庫裡的頁面
-const PAGES = [{name:'order', url:'order.html'}, {name:'cube', url:'cube.html'}, {name:'study', url:'study.html'}];
+const PAGES = [{name:'order', url:'order.html'}, {name:'cube', url:'cube.html'}];
 function render(found){
   const repos = found.filter(r => !PAGES.some(p => p.name === r.name)).concat(PAGES);
   const map = document.getElementById('map');
