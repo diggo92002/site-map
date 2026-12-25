@@ -26,17 +26,35 @@ span{min-width:0}
 small{display:block;color:var(--sub);font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
+html{scroll-behavior:smooth}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav div{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:0 16px;overflow-x:auto;white-space:nowrap}
+nav a{display:block;height:auto;background:none;border:0;border-radius:0;padding:14px 0;font-size:14px;color:var(--sub)}
+nav a:hover,nav a:focus-visible{transform:none;box-shadow:none;color:var(--ink)}
+nav a.brand{color:var(--ink);font-size:16px;margin-right:auto;padding-right:8px}
+header{text-align:center;padding:56px 16px 76px}
+header p{margin:8px 0 12px;font-size:16px}
+h1{font-size:clamp(32px,7vw,52px)}
+header div,main{max-width:1040px}
+#q{max-width:560px;margin:-27px auto 0}
+section{scroll-margin-top:60px}
+footer{text-align:center;color:var(--sub);font-size:13px;border-top:1px solid var(--line);padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+footer a{display:inline;background:none;border:0;padding:0;color:inherit;font-weight:400;text-decoration:underline}
+footer a:hover{transform:none;box-shadow:none}
 </style>
 </head>
 <body>
+<nav aria-label="分類"><div id="menu"><a class="brand" href="#">🗺️ 網站地圖</a></div></nav>
 <header><div>
 <h1>網站地圖</h1>
+<p>我的所有網站，一頁找到</p>
 <div id="status">讀取中…</div>
 </div></header>
 <main>
 <input id="q" type="search" placeholder="🔍 搜尋網站" aria-label="搜尋網站">
 <div id="map"></div>
 </main>
+<footer>自動讀取 GitHub Pages 網站 · <a href="#">回到最上面</a></footer>
 <script>
 const USER = 'diggo92002';
 // 分類：[名稱, 倉庫 topic, 倉庫名/說明裡的關鍵字]，由上到下第一個符合的為準
@@ -80,6 +98,8 @@ function category(r){
 function render(repos){
   const map = document.getElementById('map');
   map.textContent = '';
+  const menu = document.getElementById('menu');
+  menu.querySelectorAll('a:not(.brand)').forEach(a => a.remove());
   for (const cat of CATS){
     const list = repos.filter(r => category(r) === cat);
     if (!list.length) continue;
@@ -97,6 +117,8 @@ function render(repos){
       const li = document.createElement('li'); li.append(a); ul.append(li);
     }
     sec.append(h, ul); map.append(sec);
+    sec.id = cat[1];
+    const link = document.createElement('a'); link.href = '#' + sec.id; link.textContent = cat[0]; menu.append(link);
   }
   filter();
 }
